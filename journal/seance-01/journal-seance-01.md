@@ -15,3 +15,10 @@ ETU : ETU002581
 |---|---|---|---|
 | | | | |
 
+
+
+## Ce que j'ai compris
+
+### Partie 1 — liste.html
+- **`meta viewport`** : indique au navigateur mobile comment adapter l'échelle de la page. Sans elle, le mobile affiche la page comme sur desktop 
+- **`thead` / `tbody`** : séparent l'en-tête du tableau (titres de colonnes) des données. 

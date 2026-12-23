@@ -119,6 +119,47 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
   - POST avec un prêt déjà rendu → redirection sans modification (idempotent).
 
 
+## 5. Journal IA
+
+### 
+
+### Échange n° 1
+- **Partie / niveau** : Partie 3 (formulaire.php), niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 15 min. J'ai codé l'affichage GET et le `<select>` dynamique. Pour le POST, j'hésitais entre afficher les erreurs et rediriger.
+- **Prompt envoyé** : « En PHP, comment gérer un formulaire qui affiche le formulaire en GET et traite l'envoi en POST dans le même fichier ? Explique le motif PRG. »
+- **Réponse retenue (résumé)** : tester `$_SERVER['REQUEST_METHOD'] === 'POST'` en haut du fichier, valider, et si tout est bon, faire `header('Location: ...'); exit;` pour rediriger (PRG). Sinon, réafficher le formulaire avec les erreurs et les valeurs saisies.
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait de séparer en deux fichiers (`form.php` + `traitement.php`). Rejeté : le sujet demande explicitement que **la même page** affiche le formulaire (GET) et traite l'envoi (POST).
+- **Vérification effectuée (documentation PHP, test dans le navigateur, relecture du code)** : test des 5 scénarios (vide, email invalide, dates incohérentes, prêt valide, F5 après redirection). Le PRG fonctionne : F5 ne crée pas de doublon.
+- **Apprentissage (une phrase, avec vos mots)** : le motif **PRG** (Post-Redirect-Get) évite le double-envoi à l'actualisation ; c'est indispensable dès qu'un POST modifie la base.
+
+### Échange n° 2
+- **Partie / niveau** : Partie 5 (factorisation include), niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 10 min. J'ai créé `inc/header.php` et `inc/footer.php`, mais je ne savais pas comment gérer le lien actif dans la navbar sans dupliquer le HTML.
+- **Prompt envoyé** : « Comment passer une variable à un fichier inclus en PHP pour changer la classe `active` d'un lien de navigation, sans dupliquer la navbar ? »
+- **Réponse retenue (résumé)** : définir `$pageActive = 'liste';` avant l'`include`, puis dans `header.php` tester `<?= $pageActive === 'liste' ? 'active' : '' ?>` sur chaque lien. Prévoir une valeur par défaut avec `??` pour éviter les warnings.
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait une fonction `afficherNavbar($pageActive)` avec echo de tout le HTML. Rejeté : plus complexe et mélange fonction et HTML ; l'include avec variable est plus proche de ce que le cours demande.
+- **Vérification effectuée (documentation PHP, test dans le navigateur, relecture du code)** : les 3 pages affichent la même navbar et le bon lien actif ; `<title>` correct sur chaque page.
+- **Apprentissage (une phrase, avec vos mots)** : un fichier inclus partage la **portée** de la page appelante ; il faut documenter en commentaire les variables attendues (`$titrePage`, `$pageActive`) et prévoir des valeurs par défaut.
+
+### Échange n° 3
+- **Partie / niveau** : Partie 6 (failles SQL / XSS), niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 5 min. J'ai reproduit l'injection SQL et la XSS, mais je n'étais pas sûr de la formulation exacte de la correction.
+- **Prompt envoyé** : « Explique pourquoi une requête préparée ne protège pas contre les XSS, et pourquoi htmlspecialchars ne protège pas contre l'injection SQL. »
+- **Réponse retenue (résumé)** : les deux protections opèrent dans des **contextes différents** : la requête préparée sépare le SQL des données (côté base), `htmlspecialchars` transforme les caractères spéciaux en entités (côté HTML). Il faut les deux : préparée pour la base, échappement pour l'affichage.
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait aussi de filtrer les entrées (`filter_input`). Rejeté : ce n'est pas une protection contre l'injection SQL ni contre la XSS ; c'est de la validation métier, pas une barrière de sécurité.
+- **Vérification effectuée (documentation PHP, test dans le navigateur, relecture du code)** : avec la requête préparée, `q=' OR '1'='1` retourne 0 résultat ; avec `e()` remis, `<script>alert('XSS')</script>` s'affiche en clair sans popup.
+- **Apprentissage (une phrase, avec vos mots)** : **une protection = un contexte**. La requête préparée protège l'accès à la base, l'échappement HTML protège l'affichage ; aucune des deux ne remplace l'autre.
+
+### Échange n° 4
+- **Partie / niveau** : Partie 7 (défi A — retour de prêt), niveau 3
+- **Essai seul avant le prompt (durée, résultat)** : 10 min. J'ai créé `retour.php`, mais je ne savais pas comment refuser les requêtes GET proprement, ni comment structurer la transaction.
+- **Prompt envoyé** : « En PHP, comment refuser une requête GET sur un script qui doit accepter uniquement POST ? Quel code HTTP renvoyer ? »
+- **Réponse retenue (résumé)** : vérifier `$_SERVER['REQUEST_METHOD'] !== 'POST'`, appeler `http_response_code(405)` et `header('Allow: POST')`, puis `exit`. 405 = Method Not Allowed.
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait de rediriger vers la page précédente en GET. Rejeté : le sujet dit « n'accepte que POST », donc 405 est plus correct qu'une redirection silencieuse.
+- **Vérification effectuée (documentation PHP, test dans le navigateur, relecture du code)** : GET sur `retour.php` → 405 + message « Méthode non autorisée » ; POST depuis le bouton → redirection vers `detail.php?id=2`, date de retour effective = aujourd'hui, équipement remis « Disponible ».
+- **Apprentissage (une phrase, avec vos mots)** : un code HTTP correct (405, 404) fait partie de la sémantique de l'API ; ce n'est pas qu'un détail, les outils (DevTools, Lighthouse) le lisent.
+
+
 
 ## 6. Erreurs et corrections
 
@@ -162,5 +203,6 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
 6. **Deux défauts de l'organisation actuelle (une page, un fichier).**
    - **Duplication de code** : sans factorisation, l'en-tête, la navigation et le pied de page sont répétés dans chaque page. Chaque modification doit être reportée partout → risque d'incohérence.
    - **Mélange des responsabilités** : 
+
 
 

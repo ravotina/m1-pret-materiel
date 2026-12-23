@@ -8,7 +8,7 @@
 | **Durée réelle** |  |
 | **Dépôt public** | https://github.com/ravotina/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-02/journal-seance-02.md |
-| **Dernier commit* |  |
+| **Dernier commit* | feat(seance-02): partie 3 - formulaire.php dynamique (GET/POST, validation, transaction, redirection) + fix docs |
 | **Système et version de PHP** | Windows 11 — PHP 8.2.4 |
 
 ---
@@ -56,3 +56,43 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
   - il garantit qu'on envoie bien un entier au serveur,
   - c'est une précaution contre les **injections** et les erreurs de type (XSS / SQL injection).
   Exemple : si `$eq['id']` était `"1; DROP TABLE"` (impossible ici car entier, mais par principe), `(int)` le transformerait en `1`.
+
+
+
+**Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
+
+Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`. Si on appuie sur F5, le navigateur recharge donc `liste.php` (requête GET) : 
+
+
+---
+
+**Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
+
+*(À adapter avec ton propre comptage)* : avant la factorisation, l'en-tête (navbar), le pied de page et le doctype/head étaient **dupliqués sur toutes les pages** (environ 80 à 120 lignes identiques par page).
+
+- **`include` vs `require`** :  Avec `require`, si le fichier est absent ou illisible, PHP arrête le script avec une **erreur fatale** ; avec `include`, il émet seulement un **warning** et continue. 
+- **Fragilité du partage de variables** : 
+
+---
+
+**Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
+
+- **Non**, une requête préparée ne protège que contre l'**injection SQL** (les valeurs sont séparées du code SQL). Elle ne protège pas contre les **XSS** (injection de HTML/JS dans les pages), ni contre les erreurs métier (validation des champs, disponibilité de l'équipement, contrôle d'accès…).
+- **Non, ils ne sont pas interchangeables** : ils protègent deux contextes différents.
+  - La **requête préparée** protège les données quand elles sont envoyées à la base de donnée
+  - L'**échappement HTML** (`htmlspecialchars` via `e()`) protège les données quand elles sont **affichées dans une page HTML**.
+  Il faut **les deux** : préparée pour la base, échappement pour l'affichage.
+
+
+
+
+### 3. Tests du formulaire (partie 3)
+
+| Test | Résultat observé | Conforme au cahier des charges ? |
+|---|---|---|
+| Formulaire vide | Message d'alerte listant les erreurs : nom obligatoire, e-mail invalide, dates obligatoires | ☒ Oui |
+| E-mail invalide (`abc`) | Message « L'adresse e-mail n'est pas valide » | ☒ Oui |
+| Retour antérieur à la sortie | Message « La date de retour ne peut pas être antérieure à la date de sortie » | ☒ Oui |
+| Prêt valide : prêt enregistré, état de l'équipement modifié | Redirection vers `liste.php`, l'équipement passe à l'état « Prêté » (pastille orange) | ☒ Oui |
+| Actualisation (F5) après enregistrement | Pas de doublon : le navigateur recharge `liste.php` en GET | ☒ Oui |
+| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | Message « Cet équipement n'est pas disponible », aucun enregistrement | ☒ Oui |

@@ -120,6 +120,23 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
 
 
 
+## 6. Erreurs et corrections
+
+| Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
+|---|---|---|---|
+| `Warning: file_get_contents(D:\M1\m1-pret-materiel\seance-02/schema.sql): Failed to open stream: No such file or directory in D:\M1\m1-pret-materiel\seance-02\init.php on line 9` puis `PHP Fatal error: Uncaught ValueError: PDO::exec(): Argument #1 ($statement) cannot be empty` | Le fichier s'appelait `shema.sql` (faute de frappe, il manquait le `c`) alors que `init.php` cherchait `schema.sql` → `file_get_contents` renvoyait une chaîne vide → `PDO::exec('')` plantait. | Renommer `shema.sql` en `schema.sql`. | Vérifier l'orthographe des noms de fichiers ; utiliser `file_exists()` ou `require` pour échouer clairement si le fichier manque. |
+| `sqlite> quit` → `...>` bloqué | Dans SQLite, les commandes internes commencent par un point. | Taper `.quit` (avec le point). | Utiliser `.help` dans le shell SQLite pour voir la liste. |
+| `PDOException` ou message d'erreur sur requête SQL | `PDO::ERRMODE_EXCEPTION` non défini → erreur silencieuse (ou inversement) | Ajouter `$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);` dans `connecter()`. | Toujours définir `ERRMODE_EXCEPTION` dès la connexion. |
+| `Base créée : 4 équipements` absent / base vide | `init.php` lancé depuis le mauvais dossier, ou `DB_FILE` pointait vers un mauvais chemin | Vérifier `DB_FILE = __DIR__ . '/../data/pret.sqlite'` dans `inc/db.php` et lancer `php seance-02\init.php` depuis la racine. | Centraliser le chemin dans `db.php` et tester `php -v` + `dir data`. |
+| Le bouton « Emprunter » ou le tableau affiche des valeurs brutes / erreurs de type | Valeur issue de `$_GET` non transtypée | Utiliser `(int) $_GET['id']` et `(int) $eq['id']`. | Transtyper systématiquement les identifiants venant de l'URL. |
+| `L'adresse e-mail n'est pas valide` alors que l'e-mail est correct | Validation avec `filter_var` mal utilisée ou valeur non trimée | `trim($_POST['email'] ?? '')` puis `filter_var($v, FILTER_VALIDATE_EMAIL)`. | Toujours `trim` les champs texte avant validation. |
+| `Erreur lors de l'enregistrement` dans l'alerte | Exception dans la transaction (contrainte, table manquante, etc.) | Vérifier `schema.sql` (tables créées), lancer `php init.php`, lire le message d'exception affiché. | Tester `php init.php` avant chaque séance ; laisser `ERRMODE_EXCEPTION` actif. |
+| Double prêt créé après F5 | Pas de redirection après POST (le POST est rejoué) | Ajouter `header('Location: detail.php?id=' . (int) $valeurs['equipement']); exit;` après `$pdo->commit();`. | Appliquer systématiquement le motif PRG (Post-Redirect-Get). |
+| `Méthode non autorisée` sur `retour.php` | Requête GET au lieu de POST | Utiliser le bouton « Enregistrer le retour » (formulaire POST) ; en test, vérifier le code 405 attendu. | Vérifier `$_SERVER['REQUEST_METHOD'] === 'POST'` en début de script pour les actions. |
+| Le nom `<script>alert('XSS')</script>` déclenche une popup | `htmlspecialchars` retiré temporairement pour l'expérience B | Remettre `e($pret['emprunteur'])`. | Toujours utiliser `e()` pour tout affichage de texte venant de l'utilisateur ou de la base. |
+| Recherche `' OR '1'='1` retourne tous les équipements | Requête construite par concaténation (expérience A volontaire) | Remplacer par `$pdo->prepare("... LIKE ? ...")` + `execute(['%' . $q . '%'])`. | Ne jamais concaténer une valeur utilisateur dans une requête SQL. |
+
+
 
   ## 6. Auto-évaluation finale 
 
@@ -145,3 +162,5 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
 6. **Deux défauts de l'organisation actuelle (une page, un fichier).**
    - **Duplication de code** : sans factorisation, l'en-tête, la navigation et le pied de page sont répétés dans chaque page. Chaque modification doit être reportée partout → risque d'incohérence.
    - **Mélange des responsabilités** : 
+
+

@@ -75,7 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $maj->execute([$valeurs['equipement']]);
 
             $pdo->commit();
-            header('Location: liste.php');
+            // header('Location: liste.php');
+            header('Location: detail.php?id=' . (int) $valeurs['equipement']);
             exit;
         } catch (Throwable $ex) {
             $pdo->rollBack();
@@ -103,16 +104,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <nav class="navbar navbar-expand-md navbar-light bg-light">
         <div class="container">
-            <a class="navbar-brand" href="index.html">Prêt de matériel</a>
+            <a class="navbar-brand" href="index.php">Prêt de matériel</a>
             <button class="navbar-toggler" type="button"
                     data-bs-toggle="collapse" data-bs-target="#navPrincipale">
             <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navPrincipale">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="index.html">Accueil</a></li>
-                <li class="nav-item"><a class="nav-link active" href="liste.html">Équipements</a></li>
-                <li class="nav-item"><a class="nav-link" href="formulaire.html">Nouveau prêt</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.php">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link active" href="liste.php">Équipements</a></li>
+                <li class="nav-item"><a class="nav-link" href="formulaire.php">Nouveau prêt</a></li>
             </ul>
             </div>
         </div>

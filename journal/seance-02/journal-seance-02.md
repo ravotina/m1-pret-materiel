@@ -117,3 +117,31 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
   - GET sur `retour.php` → HTTP 405 « Méthode non autorisée ».
   - POST avec `pret_id=999` → HTTP 404 « Prêt introuvable ».
   - POST avec un prêt déjà rendu → redirection sans modification (idempotent).
+
+
+
+
+  ## 6. Auto-évaluation finale 
+
+1. **Différence entre GET et POST ? Usage de chacun dans l'application.**
+   - GET : transmet les données dans l'URL
+   - **POST** : transmet les données dans le corps de la requête (invisibles dans l'URL, pas de limite pratique de taille, non rechargeable sans avertissement). Usage : dans insert , modif 
+
+2. **Pourquoi utiliser une requête préparée plutôt qu'une concaténation ?**
+   - Parce que la requête préparée **sépare le code SQL des données**. La valeur saisie par l'utilisateur est traitée comme une simple donnée .
+
+3. **Rôle de `htmlspecialchars` ? Quelle faille évite-t-il ?**
+   - `htmlspecialchars` échappe les caractères spéciaux HTML
+   - Il évite les failles XSS
+
+4. **Pourquoi rediriger après un POST réussi ?**
+   - le navigateur recharge la page en GET au lieu de **rejouer le POST** → pas de double enregistrement (doublon).
+
+5. **Différence entre `include` et `require` ?**
+   - Les deux insèrent un fichier PHP dans le script courant.
+   - `include` : en cas d'échec (fichier introuvable),  continue l'exécution. Utile pour du contenu optionnel.
+   - `require` : en cas d'échec, PHP émet une **erreur fatale** et arrête le script. Obligatoire pour un fichier dont la page dépend 
+
+6. **Deux défauts de l'organisation actuelle (une page, un fichier).**
+   - **Duplication de code** : sans factorisation, l'en-tête, la navigation et le pied de page sont répétés dans chaque page. Chaque modification doit être reportée partout → risque d'incohérence.
+   - **Mélange des responsabilités** : 

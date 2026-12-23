@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU002581 |
 | **Nom et prénom** | RANDRIANARISOA Ravotiana |
 | **Date** | 23/12/2026 |
-| **Durée réelle** |  |
+| **Durée réelle** | 4h |
 | **Dépôt public** | https://github.com/ravotina/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-02/journal-seance-02.md |
-| **Dernier commit* | feat(seance-02): partie 3 - formulaire.php dynamique (GET/POST, validation, transaction, redirection) + fix docs |
+| **Dernier commit* | docs(seance-02):Bilan |
 | **Système et version de PHP** | Windows 11 — PHP 8.2.4 |
 
 ---
@@ -206,3 +206,25 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
 
 
 
+
+## 9. Bilan
+
+- **Une notion maintenant claire :** la séparation des responsabilités entre la **requête préparée** (protection de l'accès à la base contre l'injection SQL) et l'**échappement HTML** avec `htmlspecialchars` / `e()` (protection de l'affichage contre les XSS). Les deux ne sont pas interchangeables, il faut les deux.
+- **Une notion encore floue :
+- **Une ligne de code que je ne saurais pas expliquer (fichier, ligne) :** dans `inc/db.php`, la ligne `$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);` — je comprends l'idée générale (afficher les erreurs), mais je ne sais pas encore détailler les différences exactes entre les modes `ERRMODE_SILENT`, `ERRMODE_WARNING` et `ERRMODE_EXCEPTION`.
+- **Part du travail assistée par l'IA (estimation en %) :** environ ** 30 %**. L'IA a servi à expliquer des messages d'erreur, à clarifier la différence GET/POST, le motif PRG, la différence `include`/`require`, et le rôle des requêtes préparées. Le code a été écrit et testé par moi-même, sans génération de page complète.
+- **Trois répétitions ou défauts repérés dans mon code actuel (pour la séance 3) :**
+  1. **Duplication du bloc `if/elseif` pour la couleur des badges d'état** dans `liste.php` et `detail.php` — on pourrait factoriser cela dans une petite fonction `couleurEtat($etat)` dans `inc/db.php` ou un helper.
+  2. **Duplication de la logique de validation** du formulaire (nom, email, dates) entre `formulaire.php` et d'éventuels autres futurs formulaires — à extraire dans une fonction `validerPret($donnees, $pdo)`.
+  3. **Mélange HTML et PHP** dans les pages (`liste.php`, `formulaire.php`, `detail.php`) : le traitement PHP est encore au début du fichier, mais la logique métier (validation, transaction) pourrait être déplacée dans des fonctions séparées (ex. `inc/pret.php`) pour préparer la séance 3 (organisation type MVC ou séparation contrôleur/vue).
+- **Question à poser en début de séance 3 :** comment organiser le code PHP en séparant proprement la logique métier (contrôleurs) de l'affichage (vues), et comment gérer les sessions / authentification d'un utilisateur dans une application PHP « à l'ancienne » ?
+
+### Niveau perçu après la séance
+
+| Compétence | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☒ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☐ | ☒ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS | ☐ | ☒  | ☐ | ☐ |

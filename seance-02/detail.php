@@ -32,6 +32,18 @@ $historique = $reqH->fetchAll();
 
 
 
+
+$reqH = $pdo->prepare(
+    "SELECT id, equipement_id, emprunteur, date_sortie, date_retour_prevue, date_retour_effective
+     FROM prets
+     WHERE equipement_id = ?
+     ORDER BY date_sortie DESC"
+);
+$reqH->execute([$id]);
+$historique = $reqH->fetchAll();
+
+
+
 $titrePage  = $equipement['reference'];
 $pageActive = 'liste';
 include __DIR__ . '/inc/header.php';
@@ -73,13 +85,37 @@ include __DIR__ . '/inc/header.php';
     </div>
 
     <h3 class="h5">Historique des prêts</h3>
-    <ul>
+    <!-- <ul>
       <?php foreach ($historique as $pret): ?>
         <li>
           <?= e($pret['emprunteur']) ?> : <?= e($pret['date_sortie']) ?> → <?= e($pret['date_retour_prevue']) ?>
         </li>
       <?php endforeach; ?>
+    </ul> -->
+
+
+
+    <ul class="list-group">
+      <?php foreach ($historique as $pret): ?>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>
+            <?= e($pret['emprunteur']) ?> :
+            <?= e($pret['date_sortie']) ?> → <?= e($pret['date_retour_prevue']) ?>
+            <?php if (!empty($pret['date_retour_effective'])): ?>
+              <span class="text-muted">(retour effectif : <?= e($pret['date_retour_effective']) ?>)</span>
+            <?php endif; ?>
+          </span>
+
+          <?php if (empty($pret['date_retour_effective'])): ?>
+            <form method="post" action="retour.php" class="d-inline">
+              <input type="hidden" name="pret_id" value="<?= (int) $pret['id'] ?>">
+              <button type="submit" class="btn btn-sm btn-outline-success">Enregistrer le retour</button>
+            </form>
+          <?php endif; ?>
+        </li>
+      <?php endforeach; ?>
     </ul>
+
   </main>
 
 <?php include __DIR__ . '/inc/footer.php'; ?>

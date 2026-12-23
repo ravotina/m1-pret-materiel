@@ -1,3 +1,10 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,8 +13,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <title>Équipements | Prêt de matériel</title>
 </head>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <body>
     <nav class="navbar navbar-expand-md navbar-light bg-light">
@@ -38,24 +43,32 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-            <td>VP-001</td><td>Vidéoprojecteur</td><td> <span class="badge bg-success">Disponible</span></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="detail.html">Voir</a></td>
-            </tr>
-            <!-- à ajouter : 3 autres équipements -->
 
+        <?php foreach ($equipements as $eq){ ?>
             <tr>
-            <td>VP-002</td><td>Ordinateur portable</td><td> <span class="badge bg-warning text-dark">Prêté</span></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="detail.html">Voir</a></td>
-            </tr>
-            <tr>
-            <td>VP-003</td><td>Caméra HD</td><td> <span class="badge bg-danger">En panne</span></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="detail.html">Voir</a></td>
-            </tr>
-            <tr>
-            <td>VP-004</td><td>Microphone USB</td><td> <span class="badge bg-success">Disponible</span></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="detail.html">Voir</a></td>
-            </tr>
+              <td><?php echo htmlspecialchars($eq['reference']); ?></td>
+              <td><?php echo htmlspecialchars($eq['designation']); ?></td>
+
+               <?php
+                if ($eq['etat'] === 'Disponible') {
+                    $couleur = 'bg-success';
+                } elseif ($eq['etat'] === 'Prêté') {
+                    $couleur = 'bg-warning text-dark';
+                } elseif ($eq['etat'] === 'En panne') {
+                    $couleur = 'bg-danger';
+                } else {
+                    $couleur = 'bg-secondary';
+                }
+                ?>
+
+
+              <td><span class="badge <?php echo $couleur; ?>"><?php echo htmlspecialchars($eq['etat']); ?></span></td>
+             <td><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>
+            </tr> 
+
+        <?php } ?>
+
+    
 
         </tbody>
         </table>
@@ -66,5 +79,9 @@
   <footer class="text-center text-muted py-3 border-top">
     <p>© 2026 ITUniversity</p>
   </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

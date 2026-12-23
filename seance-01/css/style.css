@@ -1,0 +1,26 @@
+:root {
+  --bs-primary: #222E76;
+  --bs-primary-rgb: 34, 46, 118;
+  --bs-success: #76B729;
+  --bs-success-rgb: 118, 183, 41;
+}
+
+.btn-primary {
+  --bs-btn-bg: #222E76;
+  --bs-btn-border-color: #222E76;
+  --bs-btn-hover-bg: #1a245a;
+  --bs-btn-hover-border-color: #1a245a;
+  --bs-btn-active-bg: #161f4d;
+  --bs-btn-active-border-color: #161f4d;
+  --bs-btn-disabled-bg: #222E76;
+  --bs-btn-disabled-border-color: #222E76;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #222E76;
+  --bs-btn-border-color: #222E76;
+  --bs-btn-hover-bg: #222E76;
+  --bs-btn-hover-border-color: #222E76;
+  --bs-btn-active-bg: #1a245a;
+  --bs-btn-active-border-color: #1a245a;
+}

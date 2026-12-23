@@ -96,3 +96,24 @@ Avec la redirection (`header('Location: liste.php')`), dirigé vers `liste.php`.
 | Prêt valide : prêt enregistré, état de l'équipement modifié | Redirection vers `liste.php`, l'équipement passe à l'état « Prêté » (pastille orange) | ☒ Oui |
 | Actualisation (F5) après enregistrement | Pas de doublon : le navigateur recharge `liste.php` en GET | ☒ Oui |
 | Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | Message « Cet équipement n'est pas disponible », aucun enregistrement | ☒ Oui |
+
+
+
+
+
+
+### Partie 7 — Défi A : Retour de prêt
+
+- **Défi choisi** : A — Retour de prêt
+- **Démarche** :
+  1. `detail.php` : dans l'historique, un bouton « Enregistrer le retour » n'apparaît que pour les prêts dont `date_retour_effective` est NULL (prêts en cours). Le formulaire poste `pret_id` vers `retour.php`.
+  2. `retour.php` : refuse les méthodes autres que POST (`http_response_code(405)` + `header('Allow: POST')`).
+  3. Récupère le prêt via requête préparée, vérifie qu'il existe et qu'il est en cours.
+  4. Transaction : `UPDATE prets SET date_retour_effective = today` + `UPDATE equipements SET etat = 'Disponible'`.
+  5. Redirection PRG vers `detail.php?id=<equipement_id>`.
+- **Tests effectués** :
+  - Bouton visible uniquement pour les prêts en cours (Hery sur PC-014, id=2).
+  - Clic sur « Enregistrer le retour » → redirection vers `detail.php?id=2`, date de retour effective = date du jour, badge « Prêté » → « Disponible », bouton « Emprunter » réapparu.
+  - GET sur `retour.php` → HTTP 405 « Méthode non autorisée ».
+  - POST avec `pret_id=999` → HTTP 404 « Prêt introuvable ».
+  - POST avec un prêt déjà rendu → redirection sans modification (idempotent).

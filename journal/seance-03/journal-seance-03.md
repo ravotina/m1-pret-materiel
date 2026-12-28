@@ -49,3 +49,19 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 Ce qui change : `REQUEST_URI`, `Chemin`, `QUERY_STRING`.
 Ce qui reste identique : `REQUEST_METHOD` (toujours `GET`).
+
+
+
+
+### Partie 4 — Tests du routeur
+
+| Requête | Code attendu | Code obtenu | Remarque |
+|---|---|---|---|
+| `GET /` | 200 | 200 | `action_accueil` |
+| `GET /equipements/` | 200 | 200 | slash final retiré par `rtrim` → `action_liste` |
+| `GET /equipements/3` | 200 | 200 | `action_detail — id = 3`, le `?q=x` est ignoré par le routeur |
+| `GET /equipements/abc` | 404 | 404 | ne correspond pas à `\d+` → page d'erreur 404 |
+| `POST /equipements` | 405 | 405 | chemin connu, mauvaise méthode → « Méthode non autorisée » |
+| `GET /prets/3/retour` | 405 | 405 | route POST uniquement |
+| `POST /prets/3/retour` (prêt déjà rendu) | 200 ou redirection | 200 (action provisoire) | après migration : message ou redirection |
+| `GET /index.php` | 404 | 404 | aucune route ne correspond |

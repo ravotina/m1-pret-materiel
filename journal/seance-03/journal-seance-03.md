@@ -24,3 +24,28 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | Organiser du code en plusieurs fichiers | ☐ | ☒ | ☐ | ☐ |
 | Utiliser les fonctions de mise en tampon (ob_start) | ☐ | ☒ | ☐ | ☐ |
 | Notions de sécurité d'un serveur web | ☐ | ☒ | ☐ | ☐ |
+
+
+
+### Questions posées par le TP — Partie 1
+
+**Quelle différence de comportement entre `/equipements` et `/equipements/` avant et après `rtrim` ?**
+- Avant `rtrim` : les deux chemins sont différents (`/equipements` vs `/equipements/`). Un routeur qui compare avec `=== '/equipements'` renverrait 404 pour `/equipements/`.
+- Après `rtrim($chemin, '/')` : `/equipements/` devient `/equipements`. Les deux URL donnent le même résultat. Le cas `/` reste `/` grâce au test `$chemin === '/' ? '/' : ...`.
+
+**Pourquoi `public/` est-il passé en racine du serveur plutôt que `seance-03/` ?**
+- Sécurité : seul le contenu de `public/` est exposé par le serveur web. Le seul fichier PHP accessible est `public/index.php`.
+- Les fichiers sensibles (`src/`, `templates/`, `data/pret.sqlite`, `schema.sql`, `init.php`) ne sont **pas** accessibles par URL.
+- Si le serveur était lancé depuis `seance-03/`, on pourrait télécharger la base via `http://localhost:8000/data/pret.sqlite` ou lire `src/config.php`.
+
+### Observation de la requête (1.1)
+
+| URL | Méthode | URI | Chemin | Query string |
+|---|---|---|---|---|
+| `/` | GET | `/` | `/` | *(vide)* |
+| `/equipements` | GET | `/equipements` | `/equipements` | *(vide)* |
+| `/equipements/3?q=cam` | GET | `/equipements/3?q=cam` | `/equipements/3` | `q=cam` |
+| `/n-importe-quoi` | GET | `/n-importe-quoi` | `/n-importe-quoi` | *(vide)* |
+
+Ce qui change : `REQUEST_URI`, `Chemin`, `QUERY_STRING`.
+Ce qui reste identique : `REQUEST_METHOD` (toujours `GET`).

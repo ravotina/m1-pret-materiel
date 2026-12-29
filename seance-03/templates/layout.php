@@ -43,9 +43,7 @@ $actif = function (string $prefixe) use ($chemin): string {
     </nav>
 
   <main class="container py-4">
-
-  <?php var_dump(isset($contenu)); ?>
-
+    <?= $contenu ?>
   </main>
 
   <footer class="text-center text-muted py-3 border-top">

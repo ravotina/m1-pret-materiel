@@ -1,12 +1,5 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <title><?= e($titre ?? 'Erreur') ?></title>
-</head>
-<body>
-  <h1>Erreur <?= (int) ($code_aff ?? 500) ?></h1>
-  <p><?= e($message_aff ?? '') ?></p>
-  <p><a href="/">Retour à l'accueil</a></p>
-</body>
-</html>
+<div class="text-center py-5">
+  <h1 class="display-4">Erreur <?= (int) ($code ?? 500) ?></h1>
+  <p class="lead"><?= e($message ?? 'Une erreur est survenue.') ?></p>
+  <a class="btn btn-primary" href="<?= e(url('/')) ?>">Retour à l'accueil</a>
+</div>

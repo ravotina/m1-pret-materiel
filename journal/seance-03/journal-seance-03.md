@@ -65,3 +65,42 @@ Ce qui reste identique : `REQUEST_METHOD` (toujours `GET`).
 | `GET /prets/3/retour` | 405 | 405 | route POST uniquement |
 | `POST /prets/3/retour` (prêt déjà rendu) | 200 ou redirection | 200 (action provisoire) | après migration : message ou redirection |
 | `GET /index.php` | 404 | 404 | aucune route ne correspond |
+
+
+
+
+### Questions posées par le TP — Partie 3
+
+**Combien de fichiers PHP sont accessibles directement depuis le navigateur ?**
+Un seul : `public/index.php`.
+
+**Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
+Chaque ancienne page (`liste.php`, `detail.php`, `formulaire.php`) contenait :
+- la connexion PDO + les requêtes SQL,
+- le HTML du tableau/fiche/formulaire,
+- l'en-tête et le pied de page,
+- les validations et la logique métier.
+Désormais tout est factorisé :
+- connexion PDO → `src/db.php` (`connecter()`)
+- mise en page → `templates/layout.php`
+- chaque page HTML → un gabarit dédié dans `templates/`
+- chaque action → une fonction dans `src/actions.php`
+- les helpers → `src/helpers.php` (`e()`, `url()`, `vue()`, `erreur()`, etc.)
+
+
+### Partie 5 — Un dossier public, pourquoi ?
+
+**Expérience : exposer la base**
+
+- Déplacement temporaire de `data/pret.sqlite` vers `public/pret.sqlite` et adaptation de `DB_FILE` dans `src/config.php`.
+- Ouverture de `http://localhost:8000/pret.sqlite` → le navigateur **télécharge le fichier** (ou l'affiche en binaire). La base est accessible directement par URL.
+- `http://localhost:8000/src/db.php` → **404** : le serveur web a sa racine dans `public/`, donc tout ce qui est dans `src/` (hors `public/`) n'est pas servi.
+- `http://localhost:8000/templates/layout.php` → **404** (idem).
+- `http://localhost:8000/data/pret.sqlite` → **404** (le fichier a été déplacé dans `public/`).
+- Remise en place : `public/pret.sqlite` → `data/pret.sqlite`, `DB_FILE` rétabli à `RACINE . '/data/pret.sqlite'`.
+
+**Règle d'architecture à retenir :**
+Les fichiers sensibles (bases de données, fichiers de configuration, mots de passe, sauvegardes, logs) **ne doivent JAMAIS être placés dans le dossier web exposé** (`public/`). Ils doivent rester **en dehors de la racine web** (`data/`, `config/`, etc.), et n'être accessibles que par le code PHP côté serveur (via des chemins internes).
+Le seul dossier exposé doit contenir le point d'entrée (`index.php`) et les ressources statiques (CSS, JS, images). Tout le reste (code source, templates, base, config) doit être au-dessus ou dans un dossier non servi.
+
+

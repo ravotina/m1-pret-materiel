@@ -104,3 +104,14 @@ Les fichiers sensibles (bases de données, fichiers de configuration, mots de pa
 Le seul dossier exposé doit contenir le point d'entrée (`index.php`) et les ressources statiques (CSS, JS, images). Tout le reste (code source, templates, base, config) doit être au-dessus ou dans un dossier non servi.
 
 
+### Partie 6 — Défi C : journal d'accès
+
+- **Défi choisi** : C — Journal d'accès
+- **Démarche** :
+  1. Ajout dans `public/index.php` d'une fonction enregistrée avec `register_shutdown_function()`, qui s'exécute automatiquement à la fin de chaque requête (même après `exit` dans `erreur()` ou `rediriger()`).
+  2. Cette fonction lit `http_response_code()` pour récupérer le code HTTP réel (`200`, `404`, `405`…), puis écrit une ligne dans `data/acces.log` avec `file_put_contents(..., FILE_APPEND)`.
+  3. Format de ligne : `date | méthode | chemin | query string | IP | code HTTP`.
+  4. Ajout de `data/acces.log` dans `seance-03/.gitignore` (fichier de log non versionné).
+- **Résultat** : chaque requête produit une ligne dans `data/acces.log`, avec le bon code HTTP. Exemple observé en local :
+
+
